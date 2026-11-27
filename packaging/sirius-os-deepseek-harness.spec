@@ -7,7 +7,7 @@
 
 Name:           sirius-os-deepseek-harness
 Version:        %{_dsh_rpm_version}
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Agent harness workspace
 License:        MIT
 URL:            https://github.com/jonathonp3/sirius-os-deepseek-harness
@@ -110,6 +110,13 @@ appstreamcli refresh-cache --force 2>/dev/null || :
 %{_datadir}/metainfo/org.jonathonp3.deepseek-harness.appdata.xml
 
 %changelog
+* Fri Nov 27 2026 Jonathon P <jonathon@sirius-os> - %{version}-9
+- Re-pin to upstream 4b399 (0.2.3-alpha.2).
+- Regenerate the Linux packaging patches against the new desktop layout.
+- Add sharp WebAssembly resolution on Linux so Electron's GLib symbols do not
+  collide with the native sharp/libvips backend and crash the Host.
+- Update appdata and package metadata for 0.2.3-alpha.2.
+
 * Fri Nov 20 2026 Jonathon P <jonathon@sirius-os> - %{version}-8
 - Desktop: add spellcheck suggestions to the editable-field context menu.
   Chromium underlined misspelled words, but the custom Electron menu had no

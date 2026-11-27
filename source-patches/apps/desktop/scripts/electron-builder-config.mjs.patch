@@ -1,6 +1,8 @@
+diff --git a/apps/desktop/scripts/electron-builder-config.mjs b/apps/desktop/scripts/electron-builder-config.mjs
+index a777a0582e..42fbc55233 100644
 --- a/apps/desktop/scripts/electron-builder-config.mjs
 +++ b/apps/desktop/scripts/electron-builder-config.mjs
-@@ -66,17 +66,32 @@
+@@ -66,17 +66,32 @@ export function createElectronBuilderConfig(
    if (skipNotarization && (unsigned || resolvedPlatform !== 'darwin')) throw new Error('Skipping notarization requires a signed macOS build')
    const packagesMacOS = targetPlatform === 'darwin' || (targetPlatform === undefined && hostPlatform === 'darwin')
    const packagesWindows = resolvedPlatform === 'win32'
@@ -34,8 +36,8 @@
 +    '**/dsh/node_modules/**/*',
      // LaunchServices opens the Computer Use helper as an application, so every file of its bundles stays on disk.
      // Both architectures ship: they form one notarized payload whose manifest staging verifies as a whole.
-     '**/node_modules/@deepseek-ai/dsh-experimental-cua-macos/native/bin/**/*']
-@@ -99,7 +114,14 @@
+     '**/node_modules/@deepseek-ai/dsh-cua-macos/native/bin/**/*']
+@@ -99,7 +114,14 @@ export function createElectronBuilderConfig(
    if (windowsSigner !== undefined) {
      installWindowsNsisBootstrapSigner({ sign: windowsSigner })
    }
@@ -51,7 +53,7 @@
    if (preparedRuntime !== undefined) buildPaths.dsh = preparedRuntime
    // electron-builder merges extraMetadata into the packaged manifest, so a build version here reaches
    // the artifact names, the update feed, and the installed app.getVersion() the updater compares against.
-@@ -189,6 +211,18 @@
+@@ -188,6 +210,18 @@ export function createElectronBuilderConfig(
        writeUpdateInfo: false,
      },
      beforePack: async context => {
@@ -70,7 +72,7 @@
        const office = await officePackageDirectories(buildPaths.dsh, { platform: resolvedPlatform, arch: resolvedArch })
        const patterns = office.map(directory => `**/${relative(buildPaths.dsh, directory).split(sep).join('/')}/**/*`)
        const existing = context.packager.config.asarUnpack ?? []
-@@ -217,6 +251,7 @@
+@@ -216,6 +250,7 @@ export function createElectronBuilderConfig(
        if (packagesWindows && unsigned) await verifyWindowsAsarUnpack(buildPaths.dsh, resourcesDir, windowsCode)
      },
      afterSign: async context => {
@@ -78,7 +80,7 @@
        if (windowsSigner !== undefined) {
          await signWindowsCode(context.appOutDir, {
            thumbprint: new X509Certificate(await readFile(env.DSH_DESKTOP_WINDOWS_CER_FILE)).fingerprint.replaceAll(':', ''),
-@@ -234,6 +269,7 @@
+@@ -233,6 +268,7 @@ export function createElectronBuilderConfig(
        verifyMacOSSignatureAfterSign(context, macOSSigning ?? resolveMacOSSigningEnvironment(env))
      },
      artifactBuildCompleted: artifact => {
@@ -86,7 +88,7 @@
        if (unsigned || !artifact.file.endsWith('.dmg')) return
        if (skipNotarization) {
          verifyMacOSDiskImageSignature(artifact.file, macOSSigning ?? resolveMacOSSigningEnvironment(env))
-@@ -256,8 +292,28 @@
+@@ -255,8 +291,28 @@ export function createElectronBuilderConfig(
        target: ['nsis'],
      },
      linux: {
@@ -115,7 +117,7 @@
      },
      nsis: {
        uninstallDisplayName: '${productName}',
-@@ -272,6 +328,8 @@
+@@ -271,6 +327,8 @@ export function createElectronBuilderConfig(
        differentialPackage: true,
      },
      detectUpdateChannel: false,

@@ -1,6 +1,8 @@
+diff --git a/apps/desktop-publisher/src/desktop-auto-update-environment.d.mts b/apps/desktop-publisher/src/desktop-auto-update-environment.d.mts
+index c58df5a048..f85721d22a 100644
 --- a/apps/desktop-publisher/src/desktop-auto-update-environment.d.mts
 +++ b/apps/desktop-publisher/src/desktop-auto-update-environment.d.mts
-@@ -5,7 +5,7 @@
+@@ -5,7 +5,7 @@ export const DESKTOP_AUTO_UPDATE_ENV: 'DSH_DESKTOP_AUTO_UPDATE_ENV'
  export type DesktopAutoUpdateEnvironment = 'test' | 'production'
  
  /** Directory name of one supported Desktop release target. */

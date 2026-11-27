@@ -1,6 +1,8 @@
+diff --git a/apps/desktop/src/project-manager.ts b/apps/desktop/src/project-manager.ts
+index 9e96b91237..0618585f76 100644
 --- a/apps/desktop/src/project-manager.ts
 +++ b/apps/desktop/src/project-manager.ts
-@@ -133,17 +133,26 @@
+@@ -133,17 +133,26 @@ export class DesktopProjectManager {
  export function createRuntimeProjectMetadata(projectDir: string, release: DesktopRelease): void {
    mkdirSync(projectDir, { recursive: true, mode: 0o700 })
    const packageSet = verifyDesktopCorePackageSet(projectDir, release.version)

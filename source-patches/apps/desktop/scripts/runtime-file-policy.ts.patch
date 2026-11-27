@@ -1,6 +1,8 @@
+diff --git a/apps/desktop/scripts/runtime-file-policy.ts b/apps/desktop/scripts/runtime-file-policy.ts
+index 14b0e2a186..23842bc570 100644
 --- a/apps/desktop/scripts/runtime-file-policy.ts
 +++ b/apps/desktop/scripts/runtime-file-policy.ts
-@@ -27,6 +27,15 @@
+@@ -27,6 +27,15 @@ export function desktopRuntimeFileExclusion(
    if (name.startsWith('@deepseek-ai/libreoffice-kit-')) {
      if (name !== `@deepseek-ai/libreoffice-kit-${officeEngine}`) return 'LibreOffice other platform'
    }

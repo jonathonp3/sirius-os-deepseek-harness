@@ -1,8 +1,8 @@
 diff --git a/apps/desktop/scripts/retain-desktop-ci.ts b/apps/desktop/scripts/retain-desktop-ci.ts
-index e672274992..95657e7ba8 100644
+index d26e6a068c..30ba3ffb40 100644
 --- a/apps/desktop/scripts/retain-desktop-ci.ts
 +++ b/apps/desktop/scripts/retain-desktop-ci.ts
-@@ -34,6 +34,11 @@ export function desktopReleasesRoot(env: NodeJS.ProcessEnv): string {
+@@ -25,6 +25,11 @@ function required(env: NodeJS.ProcessEnv, name: string): string {
   */
  export function resolveDesktopRetentionRunner(env: NodeJS.ProcessEnv): string {
    const target = resolveDesktopBuildTarget(env)

@@ -1,5 +1,5 @@
 diff --git a/apps/desktop/scripts/desktop-package-environment.mjs b/apps/desktop/scripts/desktop-package-environment.mjs
-index 83e9dbbc0f..a39d50edb0 100644
+index d301ac4b31..ac5abd8557 100644
 --- a/apps/desktop/scripts/desktop-package-environment.mjs
 +++ b/apps/desktop/scripts/desktop-package-environment.mjs
 @@ -18,7 +18,13 @@ const APP_ROOT = fileURLToPath(new URL('..', import.meta.url))

@@ -1,6 +1,8 @@
+diff --git a/apps/desktop/src/main.ts b/apps/desktop/src/main.ts
+index 291ed08476..c77e434add 100644
 --- a/apps/desktop/src/main.ts
 +++ b/apps/desktop/src/main.ts
-@@ -339,9 +339,23 @@
+@@ -339,9 +339,23 @@ function createWindow(preload: string, show = false, primary = false): BrowserWi
      window.on('restore', applyBackdrop)
      window.on('show', applyBackdrop)
    }

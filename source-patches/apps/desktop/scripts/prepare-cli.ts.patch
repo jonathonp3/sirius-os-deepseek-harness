@@ -1,6 +1,8 @@
+diff --git a/apps/desktop/scripts/prepare-cli.ts b/apps/desktop/scripts/prepare-cli.ts
+index d2b9e14200..3f54cac43e 100644
 --- a/apps/desktop/scripts/prepare-cli.ts
 +++ b/apps/desktop/scripts/prepare-cli.ts
-@@ -8,7 +8,12 @@
+@@ -8,7 +8,12 @@ import { join } from 'node:path'
   * @param destination - Physical runtime/cli directory prepared for the application.
   * @param platform - Target Desktop operating system.
   */

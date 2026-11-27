@@ -1,6 +1,8 @@
+diff --git a/apps/desktop/scripts/package-target.ts b/apps/desktop/scripts/package-target.ts
+index ea244526d5..f2798c8afa 100644
 --- a/apps/desktop/scripts/package-target.ts
 +++ b/apps/desktop/scripts/package-target.ts
-@@ -48,14 +48,14 @@
+@@ -48,14 +48,14 @@ const DESKTOP_UPLOAD_CREDENTIAL_ENV_NAMES = new Set([
  const AUTOMATIC_BUILD_VERSION = 'auto'
  
  /** Fixed platform and architecture identifiers exposed by package scripts. */
@@ -18,7 +20,7 @@
    readonly builderArch: '--arm64' | '--x64'
  }
  
-@@ -81,6 +81,13 @@
+@@ -81,6 +81,13 @@ const TARGETS: Record<DesktopPackageTargetName, DesktopPackageTarget> = {
      builderPlatform: '--win',
      builderArch: '--x64',
    },
@@ -32,7 +34,7 @@
  }
  
  /**
-@@ -184,6 +191,12 @@
+@@ -184,6 +191,12 @@ export function resolveDesktopPackageTarget(
    if (target.platform === 'darwin' && hostPlatform !== 'darwin') {
      throw new Error(`desktop package: ${name} requires a macOS build host`)
    }
@@ -45,7 +47,7 @@
    if (name === 'mac-arm64' && hostArch !== 'arm64') {
      throw new Error('desktop package: mac-arm64 requires an Apple Silicon build host')
    }
-@@ -202,6 +215,8 @@
+@@ -202,6 +215,8 @@ interface DesktopPackageInvocation {
    readonly check: boolean
    /** Build identifier to publish under, when this build does not publish the product version. */
    readonly requestedBuildVersion: string | undefined
@@ -54,7 +56,7 @@
  }
  
  function hostTargetName(platform: NodeJS.Platform, arch: string): DesktopPackageTargetName {
-@@ -234,6 +249,7 @@
+@@ -234,6 +249,7 @@ export function parseDesktopPackageInvocation(
        'skip-notarization': { type: 'boolean', default: false },
        check: { type: 'boolean', default: false },
        'build-version': { type: 'string' },
@@ -62,7 +64,7 @@
      },
    })
    if (positionals.length > 1) throw new Error('desktop package: expected at most one target')
-@@ -246,6 +262,10 @@
+@@ -246,6 +262,10 @@ export function parseDesktopPackageInvocation(
    if (values['build-version'] !== undefined && (requestedBuildVersion === undefined || requestedBuildVersion === '')) {
      throw new Error('desktop package: --build-version requires a value')
    }
@@ -73,7 +75,7 @@
    return {
      target: resolveDesktopPackageTarget(name, hostPlatform, hostArch),
      directory: values.dir,
-@@ -254,6 +274,7 @@
+@@ -254,6 +274,7 @@ export function parseDesktopPackageInvocation(
      skipNotarization: values['skip-notarization'],
      check: values.check,
      requestedBuildVersion,
@@ -81,7 +83,7 @@
    }
  }
  
-@@ -262,12 +283,14 @@
+@@ -262,12 +283,14 @@ export function parseDesktopPackageInvocation(
   * @param target - Supported release target.
   * @param directory - Whether to stop at an unpacked application directory.
   * @param artifact - Optional single artifact built from an existing signed application.
@@ -97,7 +99,7 @@
  ): readonly string[] {
    return [
      'exec',
-@@ -278,7 +301,7 @@
+@@ -278,7 +301,7 @@ export function desktopElectronBuilderArguments(
      ...(artifact === undefined ? [] : [artifact.format]),
      target.builderArch,
      '--publish',
@@ -106,7 +108,7 @@
      ...(directory ? ['--dir'] : []),
      ...(artifact === undefined ? [] : [
        ...(target.platform === 'darwin' ? ['--config.mac.notarize=false'] : []),
-@@ -387,7 +410,10 @@
+@@ -387,7 +410,10 @@ async function main(): Promise<void> {
          ? packageTarget(invocation, environment, run)
          : withMacOSSigningKeychain(environment, signingEnvironment => packageTarget(invocation, signingEnvironment, run)), secrets)
      } else {
@@ -118,7 +120,7 @@
      }
      success = true
    } catch (error) {
-@@ -424,7 +450,10 @@
+@@ -424,7 +450,10 @@ export async function packageTarget(
    const journal = target.platform === 'darwin' ? process.env.DSH_DESKTOP_PACKAGING_RUN_DIR : undefined
    const proxyEvent = (status: string) => { if (journal) recordPackagingEvent(journal, { type: 'notarization-proxy', status }) }
    const mac = target.platform === 'darwin' ? resolveMacOSPackageSettings(environment) : undefined
@@ -130,7 +132,7 @@
    const packArguments = ['--concurrency', String(packConcurrency)]
    const buildPaths = desktopTargetBuildPaths(target.name, environment)
    const releaseRecordPath = join(buildPaths.artifacts, desktopBuildRecordFilename(target.name))
-@@ -526,12 +555,12 @@
+@@ -526,12 +555,12 @@ export async function packageTarget(
    if (signPrimaryRuntime) await execute(['run', 'sign:primary-runtime', '--dsh'], electronBuilderEnv)
    if (invocation.prepareOnly) return
    const buildMacArtifact = (artifact: DesktopPrepackagedArtifact) => execute(
@@ -145,7 +147,7 @@
        '--config.mac.notarize=false',
      ], electronBuilderEnv)
      await execute(['exec', 'tsx', 'scripts/smoke-packaged-runtime.ts'], targetEnv)
-@@ -543,20 +572,20 @@
+@@ -543,20 +572,20 @@ export async function packageTarget(
        environment: electronBuilderEnv,
      }, buildMacArtifact), undefined, undefined, proxyEvent)
    } else if (target.platform === 'darwin' && !invocation.unsigned && !invocation.skipNotarization) {

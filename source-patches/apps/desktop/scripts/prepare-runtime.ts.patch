@@ -1,6 +1,8 @@
+diff --git a/apps/desktop/scripts/prepare-runtime.ts b/apps/desktop/scripts/prepare-runtime.ts
+index 4e33853272..e2c5a94b11 100644
 --- a/apps/desktop/scripts/prepare-runtime.ts
 +++ b/apps/desktop/scripts/prepare-runtime.ts
-@@ -23,11 +23,21 @@
+@@ -23,11 +23,21 @@ type DesktopTarget = ReturnType<typeof desktopTargetPlatform>
  async function prepareElectron({ platform, arch }: DesktopTarget): Promise<string> {
    const require = createRequire(import.meta.url)
    const { version } = require('electron/package.json') as { version: string }

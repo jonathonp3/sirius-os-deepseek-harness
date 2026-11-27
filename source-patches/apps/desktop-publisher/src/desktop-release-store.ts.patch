@@ -1,6 +1,8 @@
+diff --git a/apps/desktop-publisher/src/desktop-release-store.ts b/apps/desktop-publisher/src/desktop-release-store.ts
+index ae7915443c..eef2751004 100644
 --- a/apps/desktop-publisher/src/desktop-release-store.ts
 +++ b/apps/desktop-publisher/src/desktop-release-store.ts
-@@ -17,7 +17,7 @@
+@@ -17,7 +17,7 @@ const sourceSchema = z.strictObject({
    channel: z.enum(['nightly', 'stable']),
    runnerName: z.string().min(1),
    // Storage accepts every Desktop target; CI routing separately limits currently provisioned platforms.

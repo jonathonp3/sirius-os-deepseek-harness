@@ -1,3 +1,5 @@
+diff --git a/apps/desktop/tests/fixtures/runtime-payload-smoke.mjs b/apps/desktop/tests/fixtures/runtime-payload-smoke.mjs
+index 3cda38c620..631482f892 100644
 --- a/apps/desktop/tests/fixtures/runtime-payload-smoke.mjs
 +++ b/apps/desktop/tests/fixtures/runtime-payload-smoke.mjs
 @@ -1,114 +1,32 @@
@@ -142,7 +144,7 @@
    const pixel = Buffer.from([17, 103, 231])
    const png = await sharp(pixel, { raw: { width: 1, height: 1, channels: 3 } }).png().toBuffer()
    const decoded = await sharp(png).raw().toBuffer({ resolveWithObject: true })
-@@ -117,44 +35,3 @@
+@@ -117,44 +35,3 @@ async function checkSharp() {
    assert.equal(decoded.info.channels, 3)
    assert.deepEqual(decoded.data, pixel)
  }

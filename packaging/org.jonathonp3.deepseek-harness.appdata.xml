@@ -39,6 +39,15 @@
     <keyword>harness</keyword>
   </keywords>
   <releases>
+    <release version="0.2.3-alpha.2" date="2026-11-27">
+      <description>
+        <p>Re-pin to upstream 4b399 (0.2.3-alpha.2). Linux packaging patches
+           are regenerated for the updated desktop layout.</p>
+        <p>Linux image handling now uses sharp's WebAssembly backend so
+           Electron and native sharp/libvips do not collide on GLib symbols.</p>
+        <p>Build with Node.js 24.22.3.</p>
+      </description>
+    </release>
     <release version="0.2.2-rc.5" date="2026-11-19">
       <description>
         <p>Re-pin to upstream 2e39e70 (0.2.2-rc.5). The Linux desktop-update

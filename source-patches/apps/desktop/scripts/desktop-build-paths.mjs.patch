@@ -1,6 +1,8 @@
+diff --git a/apps/desktop/scripts/desktop-build-paths.mjs b/apps/desktop/scripts/desktop-build-paths.mjs
+index edfd9cdf78..8346bade45 100644
 --- a/apps/desktop/scripts/desktop-build-paths.mjs
 +++ b/apps/desktop/scripts/desktop-build-paths.mjs
-@@ -4,14 +4,14 @@
+@@ -4,14 +4,14 @@ import { isAbsolute, join, resolve } from 'node:path'
  
  const APP_ROOT = resolve(import.meta.dirname, '..')
  const BUILD_ROOT = join(APP_ROOT, '.desktop-build')
@@ -17,7 +19,7 @@
   */
  export function resolveDesktopBuildTarget(
    env = process.env,
-@@ -26,7 +26,7 @@
+@@ -26,7 +26,7 @@ export function resolveDesktopBuildTarget(
    if (!SUPPORTED_TARGETS.has(target)) {
      throw new Error(`desktop build paths: unsupported target ${target}`)
    }
@@ -26,7 +28,7 @@
  }
  
  function assertSupportedTarget(target) {
-@@ -37,7 +37,7 @@
+@@ -37,7 +37,7 @@ function assertSupportedTarget(target) {
  
  /**
   * Return the mutable preparation and artifact directories owned by one release target.
@@ -35,7 +37,7 @@
   * @param {NodeJS.ProcessEnv} environment - Packaging environment with an optional absolute cache directory.
   * @returns {{ root: string, artifacts: string, unsignedArtifacts: string, unnotarizedArtifacts: string, runtime: string, packageSet: string, dsh: string, dshPnpm: string, electron: string, packedDsh: string, packedVendor: string, packedLandlock: string, downloads: string, pnpmStore: string }} Target paths plus shared download and package caches.
   */
-@@ -70,8 +70,9 @@
+@@ -70,8 +70,9 @@ export function desktopTargetBuildPaths(target, environment = process.env) {
  /**
   * Return the platform and architecture of the payload one release target prepares.
   * Windows is prepared as x64 only, so this differs from the build host on an arm64 Windows machine.
@@ -47,7 +49,7 @@
   */
  export function desktopTargetPlatform(target) {
    assertSupportedTarget(target)
-@@ -79,6 +80,7 @@
+@@ -79,6 +80,7 @@ export function desktopTargetPlatform(target) {
      'mac-arm64': { platform: 'darwin', arch: 'arm64' },
      'mac-x64': { platform: 'darwin', arch: 'x64' },
      'win-x64': { platform: 'win32', arch: 'x64' },
