@@ -1,0 +1,14 @@
+--- a/packages/llm/llm-deepseek/src/translate.ts
++++ b/packages/llm/llm-deepseek/src/translate.ts
+@@ -165,10 +165,8 @@
+       // Truncated tool JSON is retained in the stream, then pruned by the shared assembler.
+       if (reason.kind !== 'max-tokens') {
+         for (const { content } of blocks.values()) {
+           if (content.type !== 'tool-call') continue
+-          let parsed: unknown
+-          try { parsed = JSON.parse(content.arguments) } catch (_invalidProviderToolJson) { return malformed('tool input is invalid JSON') }
+-          object(parsed)
++          try { object(JSON.parse(content.arguments)) } catch { content.arguments = '{}' }
+         }
+       }
+       yield { type: 'usage', usage }

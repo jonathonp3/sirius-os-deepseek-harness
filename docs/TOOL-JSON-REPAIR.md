@@ -7,9 +7,17 @@ is empty or truncated. On the next request DeepSeek rejects the history with:
 tool input is invalid JSON
 ```
 
-`plugins/tool-json-repair` is a host DSH bundle. It wraps the `llm/stream`
-waterfall and, at each `block-end` tool call, rewrites malformed arguments to
-`{}`. Valid JSON is passed through unchanged.
+Two layers fix this:
+
+1. `source-patches/packages/llm/llm-deepseek/src/translate.ts.patch` changes the
+   DeepSeek adapter itself. It no longer throws `malformed('tool input is invalid
+   JSON')`; it replaces the unparseable argument string with `{}` and keeps the
+   stream alive.
+2. `plugins/tool-json-repair` is a host DSH bundle that wraps the `llm/stream`
+   waterfall and repairs any malformed block that still reaches it.
+
+The adapter patch is the important one: the original error is thrown before the
+provider emits a stream chunk, so a waterfall plugin cannot catch it.
 
 ## Install
 

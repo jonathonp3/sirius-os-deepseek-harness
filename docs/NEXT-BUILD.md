@@ -596,8 +596,17 @@ After each build, refresh **§0 Current state snapshot** (commit, tag target, PI
 
 ### Profile plugin — tool-call JSON repair
 
-DSH plugins are profile-scoped, so they are **not** embedded by rebuilding the
-RPM or AppImage. The repo carries the bundle and its post-install hook:
+The root fix is the adapter source patch:
+
+```text
+source-patches/packages/llm/llm-deepseek/src/translate.ts.patch
+```
+
+It stops `dsh-llm-deepseek` from failing the turn when a streamed tool call has
+malformed JSON; the argument string is normalized to `{}` instead.
+
+The belt-and-braces profile bundle is profile-scoped and is **not** embedded by
+rebuilding the RPM or AppImage:
 
 ```text
 plugins/tool-json-repair/
@@ -607,10 +616,12 @@ docs/TOOL-JSON-REPAIR.md
 
 After installing/upgrading and before smoke testing a real DeepSeek profile:
 
+- [ ] Confirm the adapter patch applied during the build.
 - [ ] `./scripts/install-tool-json-repair.sh plugins/tool-json-repair desktop`
 - [ ] Restart the `desktop` profile.
 - [ ] Confirm the bundle is active.
+- [ ] Ask DeepSeek for a tool call and verify no `tool input is invalid JSON`.
 
-It rewrites empty or truncated streamed tool-call arguments to `{}` before they
-re-enter provider history, preventing `tool input is invalid JSON`.
+The plugin repairs empty or truncated streamed tool-call blocks; the adapter
+patch catches the case where the error is thrown before any block is emitted.
 
