@@ -592,3 +592,25 @@ rpm2cpio dist/*.src.rpm | cpio -i --to-stdout ./sirius-os-deepseek-harness.spec 
 
 After each build, refresh **§0 Current state snapshot** (commit, tag target, PIN, version/Release, NVR, COPR build IDs, release assets) and add any new gotcha to §8. Keep a copy of this file on the VM (`~/pipeline/NEXT-BUILD-CHECKLIST.md`) and in the repo (`docs/NEXT-BUILD.md`) so the next run does not depend on chat history.
 
+---
+
+### Profile plugin — tool-call JSON repair
+
+DSH plugins are profile-scoped, so they are **not** embedded by rebuilding the
+RPM or AppImage. The repo carries the bundle and its post-install hook:
+
+```text
+plugins/tool-json-repair/
+scripts/install-tool-json-repair.sh
+docs/TOOL-JSON-REPAIR.md
+```
+
+After installing/upgrading and before smoke testing a real DeepSeek profile:
+
+- [ ] `./scripts/install-tool-json-repair.sh plugins/tool-json-repair desktop`
+- [ ] Restart the `desktop` profile.
+- [ ] Confirm the bundle is active.
+
+It rewrites empty or truncated streamed tool-call arguments to `{}` before they
+re-enter provider history, preventing `tool input is invalid JSON`.
+

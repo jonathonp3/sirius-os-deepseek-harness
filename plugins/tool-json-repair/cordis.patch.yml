@@ -1,0 +1,3 @@
+- insert:
+    - id: tool-json-repair
+      name: '@local/tool-json-repair'
