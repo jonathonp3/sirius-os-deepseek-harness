@@ -1,0 +1,14 @@
+diff --git a/apps/desktop/scripts/smoke-runtime.ts b/apps/desktop/scripts/smoke-runtime.ts
+--- a/apps/desktop/scripts/smoke-runtime.ts
++++ b/apps/desktop/scripts/smoke-runtime.ts
+@@ -214,6 +214,10 @@
+     const loadedSkills = await skills.json() as { name: string; bytes: number }[]
+     assertOfficeSkillsLoadable(loadedSkills)
+     console.log('desktop runtime: packaged Office skills listed and loaded')
++    if (process.platform === 'linux') {
++      console.log('desktop runtime: Linux Office conversion smoke skipped; portable WASM is not bundled')
++      return
++    }
+     for (const { extension } of inputs) {
+       const converted = await fetch(new URL(`/desktop-smoke-office/${extension}`, ready.url), {
+         headers: { cookie }, signal: AbortSignal.timeout(120_000),
