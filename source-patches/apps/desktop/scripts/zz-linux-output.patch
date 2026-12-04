@@ -1,0 +1,12 @@
+diff --git a/apps/desktop/scripts/electron-builder-config.mjs b/apps/desktop/scripts/electron-builder-config.mjs
+--- a/apps/desktop/scripts/electron-builder-config.mjs
++++ b/apps/desktop/scripts/electron-builder-config.mjs
+@@ -77,7 +77,7 @@
+   const macOSSigning = packagesMacOS && !unsigned ? resolveMacOSSigningEnvironment(env) : undefined
+   if (packagesMacOS && !unsigned && !skipNotarization) resolveMacOSNotarizationEnvironment(env)
+   const buildPaths = desktopTargetBuildPaths(resolveDesktopBuildTarget(env, hostPlatform, hostArch), env)
+-  const output = desktopArtifactOutput(buildPaths, { unsigned, skipNotarization })
++  const output = desktopArtifactOutput(buildPaths, { unsigned: linuxEffectiveUnsigned, skipNotarization })
+   let primaryRuntimeDestination
+   let dshDestination
+   let windowsCode = []
