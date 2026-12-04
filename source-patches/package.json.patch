@@ -1,0 +1,12 @@
+diff --git a/package.json b/package.json
+--- a/package.json
++++ b/package.json
+@@ -341,5 +341,8 @@
+     "ws": "^8.18.3",
+     "@types/ws": "^8.18.1",
+     "protobufjs": "^8.0.0"
++  },
++  "dependencies": {
++    "@deepseek-ai/libreoffice-kit-wasm": "0.2.4"
+   }
+ }
