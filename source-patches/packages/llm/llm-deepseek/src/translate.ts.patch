@@ -1,7 +1,20 @@
+diff --git a/packages/llm/llm-deepseek/src/translate.ts b/packages/llm/llm-deepseek/src/translate.ts
+index bcb5f4fbbd..1d24ba86ea 100644
 --- a/packages/llm/llm-deepseek/src/translate.ts
 +++ b/packages/llm/llm-deepseek/src/translate.ts
-@@ -165,10 +165,8 @@
-       // Truncated tool JSON is retained in the stream, then pruned by the shared assembler.
+@@ -145,7 +145,10 @@ export async function* translate(events: AsyncIterable<Record<string, unknown>>,
+         if (chunk !== undefined) yield chunk
+       } else {
+         block.closed = true
+-        if (block.content.type === 'tool-call' && block.json.length > 0) block.content.arguments = block.json
++        if (block.content.type === 'tool-call' && block.json.length > 0) {
++          block.content.arguments = block.json
++          try { object(JSON.parse(block.content.arguments)) } catch { block.content.arguments = '{}' }
++        }
+         yield { type: 'block-end', index: block.index, block: { ...block.content } }
+       }
+     } else if (event.type === 'message_delta') {
+@@ -166,9 +169,7 @@ export async function* translate(events: AsyncIterable<Record<string, unknown>>,
        if (reason.kind !== 'max-tokens') {
          for (const { content } of blocks.values()) {
            if (content.type !== 'tool-call') continue

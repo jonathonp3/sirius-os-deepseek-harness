@@ -39,6 +39,15 @@
     <keyword>harness</keyword>
   </keywords>
   <releases>
+    <release version="0.2.3-alpha.3" date="2026-12-04">
+      <description>
+        <p>Re-pin to upstream 841f76d (0.2.3-alpha.3).</p>
+        <p>Malformed DeepSeek tool-call arguments are normalized at block-end,
+           so a truncated or invalid tool call no longer fails the turn with
+           "tool input is invalid JSON".</p>
+        <p>Includes the optional tool-call JSON repair profile plugin.</p>
+      </description>
+    </release>
     <release version="0.2.3-alpha.2" date="2026-11-27">
       <description>
         <p>Re-pin to upstream 4b399 (0.2.3-alpha.2). Linux packaging patches

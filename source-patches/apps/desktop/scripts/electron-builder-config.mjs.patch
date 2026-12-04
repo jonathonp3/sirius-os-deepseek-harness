@@ -1,43 +1,19 @@
 diff --git a/apps/desktop/scripts/electron-builder-config.mjs b/apps/desktop/scripts/electron-builder-config.mjs
-index a777a0582e..42fbc55233 100644
+index 3478a30167..aa50cb2158 100644
 --- a/apps/desktop/scripts/electron-builder-config.mjs
 +++ b/apps/desktop/scripts/electron-builder-config.mjs
-@@ -66,17 +66,32 @@ export function createElectronBuilderConfig(
+@@ -68,7 +68,9 @@ export function createElectronBuilderConfig(
    if (skipNotarization && (unsigned || resolvedPlatform !== 'darwin')) throw new Error('Skipping notarization requires a signed macOS build')
    const packagesMacOS = targetPlatform === 'darwin' || (targetPlatform === undefined && hostPlatform === 'darwin')
    const packagesWindows = resolvedPlatform === 'win32'
 -  const policy = packagesMacOS && unsigned ? undefined : resolveDesktopPolicyEnvironment(env)
-+  // Linux is never signed, never notarized, and never has an update feed in the first pass.
-+  // The `unsigned` flag is meaningless on Linux; treat it as always-on so downstream hooks
-+  // (afterSign, artifactBuildCompleted) skip the signing branches cleanly.
 +  const packagesLinux = resolvedPlatform === 'linux'
 +  const linuxEffectiveUnsigned = packagesLinux || unsigned
 +  const policy = packagesMacOS && unsigned ? undefined : packagesLinux ? undefined : resolveDesktopPolicyEnvironment(env)
    if (resolvedPlatform === 'win32') installWindowsDirectoryInstaller()
    const macOSSigning = packagesMacOS && !unsigned ? resolveMacOSSigningEnvironment(env) : undefined
    if (packagesMacOS && !unsigned && !skipNotarization) resolveMacOSNotarizationEnvironment(env)
-   const buildPaths = desktopTargetBuildPaths(resolveDesktopBuildTarget(env, hostPlatform, hostArch), env)
--  const output = desktopArtifactOutput(buildPaths, { unsigned, skipNotarization })
-+  const output = desktopArtifactOutput(buildPaths, { unsigned: linuxEffectiveUnsigned, skipNotarization })
-   let primaryRuntimeDestination
-   let dshDestination
-   let windowsCode = []
-   const unpack = ['**/*.{node,dylib,dll,so,exe}', '**/*.so.*', '**/spawn-helper', '**/@vscode/ripgrep-*/bin/rg',
-     `**/node_modules/@deepseek-ai/libreoffice-kit-${resolvedPlatform}-${resolvedArch}/**/*`,
-+    // The Office skill spawns the kit's CLI as a subprocess, and a subprocess cannot read
-+    // from the ASAR virtual filesystem. On macOS/Windows the native kit package above
-+    // carries the CLI; on Linux, where the engine is WASM, the shared kit carries it, so
-+    // the shared kit's files must also live on disk where the subprocess can find them.
-+    '**/node_modules/@deepseek-ai/libreoffice-kit/**/*',
-+    // The kit's CLI runs under plain Node (not Electron), so its transitive dependencies —
-+    // fontkit, fflate, koffi, saxes, and their closures — must also be on disk. Rather than
-+    // enumerate a list that changes as the kit's dependencies change, unpack the whole
-+    // runtime node_modules so any module the CLI imports resolves.
-+    '**/dsh/node_modules/**/*',
-     // LaunchServices opens the Computer Use helper as an application, so every file of its bundles stays on disk.
-     // Both architectures ship: they form one notarized payload whose manifest staging verifies as a whole.
-     '**/node_modules/@deepseek-ai/dsh-cua-macos/native/bin/**/*']
-@@ -99,7 +114,14 @@ export function createElectronBuilderConfig(
+@@ -102,7 +104,14 @@ export function createElectronBuilderConfig(
    if (windowsSigner !== undefined) {
      installWindowsNsisBootstrapSigner({ sign: windowsSigner })
    }
@@ -53,26 +29,7 @@ index a777a0582e..42fbc55233 100644
    if (preparedRuntime !== undefined) buildPaths.dsh = preparedRuntime
    // electron-builder merges extraMetadata into the packaged manifest, so a build version here reaches
    // the artifact names, the update feed, and the installed app.getVersion() the updater compares against.
-@@ -188,6 +210,18 @@ export function createElectronBuilderConfig(
-       writeUpdateInfo: false,
-     },
-     beforePack: async context => {
-+      // Linux skips Office unpacking in the first pass; `officePackageDirectories` needs a
-+      // Linux-aware implementation before the skill can ship inside the AppImage.
-+      if (packagesLinux) {
-+        if (windowsSigner !== undefined) {
-+          primaryRuntimeDestination = join(context.appOutDir, 'resources', 'runtime', 'primary-runtime')
-+          dshDestination = join(context.appOutDir, 'resources', 'app.asar.unpacked', 'dsh')
-+        }
-+        if (policy === undefined) return
-+        const { resolveDesktopPolicyConfig } = await import('../lib/types/mandatory-update-policy.js')
-+        resolveDesktopPolicyConfig(policy)
-+        return
-+      }
-       const office = await officePackageDirectories(buildPaths.dsh, { platform: resolvedPlatform, arch: resolvedArch })
-       const patterns = office.map(directory => `**/${relative(buildPaths.dsh, directory).split(sep).join('/')}/**/*`)
-       const existing = context.packager.config.asarUnpack ?? []
-@@ -216,6 +250,7 @@ export function createElectronBuilderConfig(
+@@ -220,6 +229,7 @@ export function createElectronBuilderConfig(
        if (packagesWindows && unsigned) await verifyWindowsAsarUnpack(buildPaths.dsh, resourcesDir, windowsCode)
      },
      afterSign: async context => {
@@ -80,7 +37,7 @@ index a777a0582e..42fbc55233 100644
        if (windowsSigner !== undefined) {
          await signWindowsCode(context.appOutDir, {
            thumbprint: new X509Certificate(await readFile(env.DSH_DESKTOP_WINDOWS_CER_FILE)).fingerprint.replaceAll(':', ''),
-@@ -233,6 +268,7 @@ export function createElectronBuilderConfig(
+@@ -237,6 +247,7 @@ export function createElectronBuilderConfig(
        verifyMacOSSignatureAfterSign(context, macOSSigning ?? resolveMacOSSigningEnvironment(env))
      },
      artifactBuildCompleted: artifact => {
@@ -88,7 +45,7 @@ index a777a0582e..42fbc55233 100644
        if (unsigned || !artifact.file.endsWith('.dmg')) return
        if (skipNotarization) {
          verifyMacOSDiskImageSignature(artifact.file, macOSSigning ?? resolveMacOSSigningEnvironment(env))
-@@ -255,8 +291,28 @@ export function createElectronBuilderConfig(
+@@ -259,8 +270,28 @@ export function createElectronBuilderConfig(
        target: ['nsis'],
      },
      linux: {
@@ -117,7 +74,7 @@ index a777a0582e..42fbc55233 100644
      },
      nsis: {
        uninstallDisplayName: '${productName}',
-@@ -271,6 +327,8 @@ export function createElectronBuilderConfig(
+@@ -275,6 +306,8 @@ export function createElectronBuilderConfig(
        differentialPackage: true,
      },
      detectUpdateChannel: false,

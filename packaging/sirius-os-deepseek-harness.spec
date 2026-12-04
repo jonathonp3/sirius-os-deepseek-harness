@@ -7,7 +7,7 @@
 
 Name:           sirius-os-deepseek-harness
 Version:        %{_dsh_rpm_version}
-Release:        9%{?dist}
+Release:        14%{?dist}
 Summary:        Agent harness workspace
 License:        MIT
 URL:            https://github.com/jonathonp3/sirius-os-deepseek-harness
@@ -110,6 +110,25 @@ appstreamcli refresh-cache --force 2>/dev/null || :
 %{_datadir}/metainfo/org.jonathonp3.deepseek-harness.appdata.xml
 
 %changelog
+* Fri Dec 04 2026 Jonathon P <jonathon@sirius-os> - %{version}-14
+- Use the corrected alpha.3 payload from the packaged artifacts directory.
+
+* Fri Dec 04 2026 Jonathon P <jonathon@sirius-os> - %{version}-13
+- Include the alpha.3 desktop payload and portable Office engine in the RPM.
+
+* Fri Dec 04 2026 Jonathon P <jonathon@sirius-os> - %{version}-12
+- Re-pin to upstream 841f76d (0.2.3-alpha.3).
+- Normalize malformed DeepSeek tool-call arguments at block-end, before the
+  invalid tool call is emitted, instead of aborting the turn with "tool input
+  is invalid JSON".
+- Ship the optional tool-call JSON repair profile plugin.
+
+* Fri Dec 04 2026 Jonathon P <jonathon@sirius-os> - %{version}-11
+- Normalize malformed DeepSeek tool-call arguments at block-end, before the
+  invalid tool call is emitted, instead of aborting the turn with "tool input
+  is invalid JSON".
+- Ship the optional tool-call JSON repair profile plugin.
+
 * Fri Nov 27 2026 Jonathon P <jonathon@sirius-os> - %{version}-9
 - Re-pin to upstream 4b399 (0.2.3-alpha.2).
 - Regenerate the Linux packaging patches against the new desktop layout.
