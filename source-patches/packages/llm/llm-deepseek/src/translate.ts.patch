@@ -1,8 +1,7 @@
 diff --git a/packages/llm/llm-deepseek/src/translate.ts b/packages/llm/llm-deepseek/src/translate.ts
-index bcb5f4fbbd..1d24ba86ea 100644
 --- a/packages/llm/llm-deepseek/src/translate.ts
 +++ b/packages/llm/llm-deepseek/src/translate.ts
-@@ -145,7 +145,10 @@ export async function* translate(events: AsyncIterable<Record<string, unknown>>,
+@@ -161,7 +161,10 @@
          if (chunk !== undefined) yield chunk
        } else {
          block.closed = true
@@ -14,14 +13,3 @@ index bcb5f4fbbd..1d24ba86ea 100644
          yield { type: 'block-end', index: block.index, block: { ...block.content } }
        }
      } else if (event.type === 'message_delta') {
-@@ -166,9 +169,7 @@ export async function* translate(events: AsyncIterable<Record<string, unknown>>,
-       if (reason.kind !== 'max-tokens') {
-         for (const { content } of blocks.values()) {
-           if (content.type !== 'tool-call') continue
--          let parsed: unknown
--          try { parsed = JSON.parse(content.arguments) } catch (_invalidProviderToolJson) { return malformed('tool input is invalid JSON') }
--          object(parsed)
-+          try { object(JSON.parse(content.arguments)) } catch { content.arguments = '{}' }
-         }
-       }
-       yield { type: 'usage', usage }

@@ -27,30 +27,32 @@ Last updated: **2026-12-21** (AppImage retired; the VM test and GitHub CI build 
 
 ### Version rules (memorise these)
 
-- Upstream version `0.2.2-rc.5` → GitHub tag **`v0.2.2-rc.5`** → RPM version **`0.2.2.rc.5`** (dash → dot).
-- NVR example: `sirius-os-deepseek-harness-0.2.2.rc.5-7.fc45` (`Release` is independent of the upstream version).
+- Upstream version `0.3.0-rc.4` → GitHub tag **`v0.3.0-rc.4`** → RPM version **`0.3.0.rc.4`** (dash → dot).
+- NVR example: `sirius-os-deepseek-harness-0.3.0.rc.4-15.fc45` (`Release` is independent of the upstream version).
 - `PIN` = upstream **commit to build**. `PIN_BASELINE` = commit the patches were authored against. They are equal except during a re-pin.
-- **Pin policy:** pin the upstream **master-sync merge that follows the release tag**, not the tag itself. Example: tag `dsh-v0.2.2-rc.5` = `9c2670d3bc…`, pin = `2e39e70496…` (merge “sync release … to master”).
+- **Pin policy:** pin the upstream **master-sync merge that follows the release tag**, not the tag itself. Example: tag `dsh-v0.3.0-rc.4` = `22a53e17f6b4…`, pin = `9e7a0955611d…` (merge “sync release … to master”).
 - Pin/tag/appdata versions are coupled: `PIN`'s `apps/desktop/package.json` version must equal the tag (CI enforces `v${VERSION} == tag`).
 - `Release:` increments for packaging-only changes; the appdata `<release version>` changes only when the **upstream version** changes.
 
-### Current state snapshot (2026-11-19)
+### Current state snapshot (2026-12-21)
 
 | Item | Value |
 |---|---|
-| `main` | Release commit `0a7c147`; later docs/CI commits: `33e2513` (docs/NEXT-BUILD.md), `a937d87` (COPR Fedora-version step); see `git log` for the head |
-| Tag `v0.2.2-rc.5` | `0a7c147` (force-moved from `a069b4d`; release is published) |
-| Tag `v0.2.2-rc.1` | `929a166` |
-| `PIN` / `PIN_BASELINE` | `2e39e70496aa02986ca6a820c5d497e816b69d7e` |
-| Upstream version at pin | `0.2.2-rc.5` |
-| appdata | release `0.2.2-rc.5`, date `2026-11-19`, notes include “Packages now build with Node.js 24…” |
-| spec | `Release: 7`, changelog through `-7` |
-| VM Node | v24.18.0 (`/usr/bin/node → node-24`), npm 11.16.0, pnpm 11.28.5 (via `/usr/bin/pnpm` 10.33 wrapper) |
-| Latest COPR build | `0.2.2.rc.5-7.fc45` (builds `11359299`, `11359805`, both succeeded) |
-| Latest release | `v0.2.2-rc.5` published; assets: AppImage `372,730,829`, `latest-linux.yml`, SRPM `…rc.5-7…src.rpm` `262,852,069` |
-| VM `dist/` | artifacts from the last local build are `0.2.2.rc.5-5` (built on Node 24, before the Release 6/7 bumps); a new build now produces `-7` |
+| `main` | 0.3.0-rc.4 re-pin commit (this commit); previous head `3cc7729` |
+| Tag target | `v0.3.0-rc.4` on the re-pin commit |
+| Superseded release | `v0.2.3-alpha.3` at `3cc7729`; its draft release remains |
+| `PIN` / `PIN_BASELINE` | `9e7a0955611d0ce6ad198b8b750cbb90ee1d120b` / `9e7a0955611d0ce6ad198b8b750cbb90ee1d120b` |
+| Upstream version at pin | `0.3.0-rc.4` (master-sync merge after `dsh-v0.3.0-rc.4`) |
+| Source patches | 21 `.patch` files + `icon-linux.png` (22 files) |
+| appdata | release `0.3.0-rc.4`, date `2026-12-21`; Linux patches rebased, AppImage retired |
+| spec | `Release: 15`, changelog through `-15` |
+| VM Node | v24.22.3, npm 11.19.1 |
+| Latest VM build | `sirius-os-deepseek-harness-0.3.0.rc.4-15.fc45`; PASS (CORE/SRPM/RPMBUILD `0`, 21 patches 0 failed, 0 engine warnings, smoke passed, appstream OK) |
+| New COPR build | `0.3.0.rc.4-15.fc45` requested by the tag; **not monitored** |
+| Latest release | `v0.3.0-rc.4` not published; old `v0.2.3-alpha.3` draft remains |
+| VM `dist/` | `0.3.0.rc.4-15` artifacts from the local VM build |
 
-Last relevant commits: `0a7c147` (appdata/Release 7), `5b59cc4` (Release 6), `109bae1` (toolchain nodejs24), `a069b4d` (copr gh `-R` fix), `db9b9c1` (repin rc.5).
+Last relevant commits: `3cc7729` (retire AppImage), the 0.3.0-rc.4 re-pin commit (this snapshot).
 
 ---
 
@@ -102,7 +104,7 @@ rpm -q nodejs24 nodejs24-devel nodejs-packaging
 cd ~/pipeline
 ls -la
 cat PIN PIN_BASELINE
-find source-patches -type f | wc -l     # 25 as of rc.5 (24 .patch + icon-linux.png)
+find source-patches -type f | wc -l     # 22 as of 0.3.0-rc.4 (21 .patch + icon-linux.png)
 find source-patches -type f | sort
 ls scripts
 ```
@@ -160,6 +162,7 @@ grep -hE "CORE_RC|SRPM_RC|RPMBUILD_RC" ~/pipeline/*.log | tail -20
 | NVR | Tag | Commit | Date | Node | Engine warnings | Release/asset URL |
 |---|---|---|---|---|---|---|
 | `0.2.2.rc.5-7.fc45` | `v0.2.2-rc.5` | `0a7c147` | 2026-11-19 | 24.18.0 | 0 | release published |
+| `0.3.0.rc.4-15.fc45` | `v0.3.0-rc.4` | 0.3.0-rc.4 re-pin commit | 2026-12-21 | 24.22.3 | 0 | local VM PASS; tag pushed, COPR not monitored |
 
 **Logs kept on the VM:** `~/pipeline/node24-build-2026-11-19.log` (Node 24 clean build), `build-2026-11-19.log`, `repin-build-2026-11-19.log`, `rc5-pack-2026-11-19.log`, `rc5-rpmbuild-2026-11-19.log`, `rpm-rebuild-2026-11-19.log`.
 
@@ -550,7 +553,7 @@ gh release delete-asset v<VERSION> <old>.src.rpm -R jonathonp3/sirius-os-deepsee
 git -C ~/pipeline/.build/deepseek-harness show <PIN>:apps/desktop/package.json | grep '"version"'
 
 # Current tag target
-git -C /var/home/jonathon/sirius-os-deepseek-harness rev-parse v0.2.2-rc.5
+git -C /var/home/jonathon/sirius-os-deepseek-harness rev-parse v0.3.0-rc.4
 
 # COPR latest
 curl -fsSL "https://copr.fedorainfracloud.org/api_3/build/list?ownername=jonathonp3&projectname=sirius-os&limit=3" | python3 -m json.tool | head -40

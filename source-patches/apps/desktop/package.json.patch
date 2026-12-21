@@ -1,16 +1,15 @@
 diff --git a/apps/desktop/package.json b/apps/desktop/package.json
-index bc3faafabb..d4fd6544c1 100644
 --- a/apps/desktop/package.json
 +++ b/apps/desktop/package.json
-@@ -9,6 +9,7 @@
-   },
+@@ -10,6 +10,7 @@
    "type": "module",
+   "desktopName": "deepseek-harness.desktop",
    "main": "lib/main.js",
 +  "desktopName": "deepseek-harness.desktop",
    "scripts": {
      "test:installer": "node scripts/test-windows-installer.mjs",
-     "build": "tsc -b && pnpm run bundle",
-@@ -39,6 +40,9 @@
+     "build": "tsc-compat -b && pnpm run bundle",
+@@ -43,6 +44,9 @@
      "package:win:x64": "tsx scripts/package-target.ts win-x64",
      "package:win:x64:unsigned": "tsx scripts/package-target.ts win-x64 --unsigned",
      "package:win:x64:dir": "tsx scripts/package-target.ts win-x64 --dir",

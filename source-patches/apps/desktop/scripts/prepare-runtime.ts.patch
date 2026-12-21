@@ -1,8 +1,7 @@
 diff --git a/apps/desktop/scripts/prepare-runtime.ts b/apps/desktop/scripts/prepare-runtime.ts
-index 4e33853272..e2c5a94b11 100644
 --- a/apps/desktop/scripts/prepare-runtime.ts
 +++ b/apps/desktop/scripts/prepare-runtime.ts
-@@ -23,11 +23,21 @@ type DesktopTarget = ReturnType<typeof desktopTargetPlatform>
+@@ -23,8 +23,11 @@
  async function prepareElectron({ platform, arch }: DesktopTarget): Promise<string> {
    const require = createRequire(import.meta.url)
    const { version } = require('electron/package.json') as { version: string }
@@ -14,15 +13,4 @@ index 4e33853272..e2c5a94b11 100644
 +    () => downloadArtifact({ version, platform: platform as NodeJS.Platform, arch, artifactName: 'electron', cacheRoot: BUILD_PATHS.downloads }))
    rmSync(BUILD_PATHS.electron, { recursive: true, force: true })
    await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'extract:electron', () => extractZip(archive, { dir: BUILD_PATHS.electron }))
--  const executable = join(BUILD_PATHS.electron, platform === 'win32' ? 'electron.exe' : 'Electron.app/Contents/MacOS/Electron')
-+  // Each platform ships Electron at a different path inside the extracted distribution:
-+  //   win32  -- electron.exe at the root
-+  //   darwin -- the Electron.app bundle, whose executable is nested under Contents/MacOS/
-+  //   linux  -- a plain `electron` binary at the root
-+  const executable = join(BUILD_PATHS.electron,
-+    platform === 'win32' ? 'electron.exe'
-+      : platform === 'darwin' ? 'Electron.app/Contents/MacOS/Electron'
-+        : 'electron')
-   return execFileSync(executable, ['-p', 'process.versions.node'], {
-     encoding: 'utf8', env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
-   }).trim()
+   const executable = preparedElectronExecutable(BUILD_PATHS.electron, platform)

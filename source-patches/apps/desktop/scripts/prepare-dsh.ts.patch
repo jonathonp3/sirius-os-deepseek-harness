@@ -1,20 +1,8 @@
 diff --git a/apps/desktop/scripts/prepare-dsh.ts b/apps/desktop/scripts/prepare-dsh.ts
-index a069888036..401e62d38f 100644
 --- a/apps/desktop/scripts/prepare-dsh.ts
 +++ b/apps/desktop/scripts/prepare-dsh.ts
-@@ -44,9 +44,51 @@ const STORE_ROOT = BUILD_PATHS.pnpmStore
- const RUNTIME_ROOT = BUILD_PATHS.runtime
- const PNPM_BUILD_STATE = BUILD_PATHS.dshPnpm
- const PACKAGE_SET_ROOT = BUILD_PATHS.packageSet
--const NODE = join(BUILD_PATHS.electron, process.platform === 'win32' ? 'electron.exe' : 'Electron.app/Contents/MacOS/Electron')
-+// Each platform ships Electron at a different path inside the extracted distribution:
-+//   win32  -- electron.exe at the root
-+//   darwin -- the Electron.app bundle, whose executable is nested under Contents/MacOS/
-+//   linux  -- a plain `electron` binary at the root
-+const NODE = join(BUILD_PATHS.electron,
-+  process.platform === 'win32' ? 'electron.exe'
-+    : process.platform === 'darwin' ? 'Electron.app/Contents/MacOS/Electron'
-+      : 'electron')
+@@ -51,6 +51,41 @@
+ const NODE = preparedElectronExecutable(BUILD_PATHS.electron, desktopTargetPlatform(resolveDesktopBuildTarget()).platform)
  const PNPM = join(RUNTIME_ROOT, 'primary-runtime', 'dependencies', 'pnpm', 'bin', 'pnpm.mjs')
  
 +/** Emit a filter decision for every sharp path, so a broken exclusion is visible in the build log. */
@@ -55,7 +43,7 @@ index a069888036..401e62d38f 100644
  function manifestVersion(path: string, subject: string): string {
    const manifest = JSON.parse(readFileSync(path, 'utf8')) as { version?: unknown }
    if (typeof manifest.version !== 'string') throw new Error(`desktop runtime: ${subject} has no version`)
-@@ -142,13 +184,23 @@ async function main(): Promise<void> {
+@@ -146,13 +181,23 @@
      const targetName = resolveDesktopBuildTarget()
      const target = desktopTargetPlatform(targetName)
      const modules = join(BUILD_ROOT, 'node_modules')
@@ -78,5 +66,5 @@ index a069888036..401e62d38f 100644
 +          return reason === undefined
 +        },
        })
-     })
-     writeFileSync(join(DSH_OUTPUT_ROOT, 'package.json'), `${JSON.stringify({
+       if (targetName === 'linux-x64') {
+         await downloadRuntimeNpmPackage({

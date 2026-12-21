@@ -1,19 +1,24 @@
 diff --git a/apps/desktop/scripts/electron-builder-config.mjs b/apps/desktop/scripts/electron-builder-config.mjs
-index 3478a30167..aa50cb2158 100644
 --- a/apps/desktop/scripts/electron-builder-config.mjs
 +++ b/apps/desktop/scripts/electron-builder-config.mjs
-@@ -68,7 +68,9 @@ export function createElectronBuilderConfig(
+@@ -68,12 +68,14 @@
    if (skipNotarization && (unsigned || resolvedPlatform !== 'darwin')) throw new Error('Skipping notarization requires a signed macOS build')
    const packagesMacOS = targetPlatform === 'darwin' || (targetPlatform === undefined && hostPlatform === 'darwin')
    const packagesWindows = resolvedPlatform === 'win32'
--  const policy = packagesMacOS && unsigned ? undefined : resolveDesktopPolicyEnvironment(env)
+-  const policy = !packagesWindows && unsigned ? undefined : resolveDesktopPolicyEnvironment(env)
 +  const packagesLinux = resolvedPlatform === 'linux'
 +  const linuxEffectiveUnsigned = packagesLinux || unsigned
-+  const policy = packagesMacOS && unsigned ? undefined : packagesLinux ? undefined : resolveDesktopPolicyEnvironment(env)
++  const policy = packagesLinux || (!packagesWindows && unsigned) ? undefined : resolveDesktopPolicyEnvironment(env)
    if (resolvedPlatform === 'win32') installWindowsDirectoryInstaller()
    const macOSSigning = packagesMacOS && !unsigned ? resolveMacOSSigningEnvironment(env) : undefined
    if (packagesMacOS && !unsigned && !skipNotarization) resolveMacOSNotarizationEnvironment(env)
-@@ -102,7 +104,14 @@ export function createElectronBuilderConfig(
+   const buildPaths = desktopTargetBuildPaths(resolveDesktopBuildTarget(env, hostPlatform, hostArch), env)
+-  const output = desktopArtifactOutput(buildPaths, { unsigned, skipNotarization })
++  const output = desktopArtifactOutput(buildPaths, { unsigned: linuxEffectiveUnsigned, skipNotarization })
+   let primaryRuntimeDestination
+   let dshDestination
+   let windowsCode = []
+@@ -108,7 +110,14 @@
    if (windowsSigner !== undefined) {
      installWindowsNsisBootstrapSigner({ sign: windowsSigner })
    }
@@ -29,7 +34,7 @@ index 3478a30167..aa50cb2158 100644
    if (preparedRuntime !== undefined) buildPaths.dsh = preparedRuntime
    // electron-builder merges extraMetadata into the packaged manifest, so a build version here reaches
    // the artifact names, the update feed, and the installed app.getVersion() the updater compares against.
-@@ -220,6 +229,7 @@ export function createElectronBuilderConfig(
+@@ -226,6 +235,7 @@
        if (packagesWindows && unsigned) await verifyWindowsAsarUnpack(buildPaths.dsh, resourcesDir, windowsCode)
      },
      afterSign: async context => {
@@ -37,7 +42,7 @@ index 3478a30167..aa50cb2158 100644
        if (windowsSigner !== undefined) {
          await signWindowsCode(context.appOutDir, {
            thumbprint: new X509Certificate(await readFile(env.DSH_DESKTOP_WINDOWS_CER_FILE)).fingerprint.replaceAll(':', ''),
-@@ -237,6 +247,7 @@ export function createElectronBuilderConfig(
+@@ -243,6 +253,7 @@
        verifyMacOSSignatureAfterSign(context, macOSSigning ?? resolveMacOSSigningEnvironment(env))
      },
      artifactBuildCompleted: artifact => {
@@ -45,18 +50,22 @@ index 3478a30167..aa50cb2158 100644
        if (unsigned || !artifact.file.endsWith('.dmg')) return
        if (skipNotarization) {
          verifyMacOSDiskImageSignature(artifact.file, macOSSigning ?? resolveMacOSSigningEnvironment(env))
-@@ -259,8 +270,28 @@ export function createElectronBuilderConfig(
-       target: ['nsis'],
-     },
+@@ -267,12 +278,28 @@
+     // The static AppImage runtime avoids libfuse2. Recheck first launch as a regular user after upgrades.
+     ...(resolvedPlatform === 'linux' ? { toolsets: { appimage: '1.0.3' } } : {}),
      linux: {
+-      syncDesktopName: true,
 +      icon: fileURLToPath(new URL('../resources/icon-linux.png', import.meta.url)),
-       category: 'Development',
++      category: 'Development',
 +      // AppImage is the only target that runs on every distro without a package manager.
 +      // deb and rpm are deliberately omitted: they duplicate electron-updater's feed logic
 +      // for no user benefit on an immutable Fedora host.
-       target: ['AppImage'],
-+      // Match the executable name the desktop entry's Exec= refers to.
-+      executableName: 'deepseek-harness',
++      target: ['AppImage'],
+       executableName: 'deepseek-harness',
+       executableArgs: [],
+-      icon: fileURLToPath(new URL('../resources/icon-windows.png', import.meta.url)),
+-      category: 'Development',
+-      target: ['AppImage'],
 +      // Electron 44 defaults WM_CLASS to the product name, which does not match the
 +      // `deepseek-harness.desktop` filename this build installs. syncDesktopName rewrites
 +      // the generated entry's StartupWMClass to the desktopName in package.json, so the
@@ -74,7 +83,7 @@ index 3478a30167..aa50cb2158 100644
      },
      nsis: {
        uninstallDisplayName: '${productName}',
-@@ -275,6 +306,8 @@ export function createElectronBuilderConfig(
+@@ -287,6 +314,8 @@
        differentialPackage: true,
      },
      detectUpdateChannel: false,

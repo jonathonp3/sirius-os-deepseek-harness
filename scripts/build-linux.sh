@@ -57,7 +57,7 @@ echo "==> package linux-x64 (dir)"
 DSH_DESKTOP_APP_ID=com.deepseek.harness \
 DSH_DESKTOP_TARGET_PLATFORM=linux \
 DSH_DESKTOP_TARGET_ARCH=x64 \
-  pnpm run package:linux:x64:dir
+  pnpm run package:linux:x64:unsigned -- --dir
 
 echo "==> copy linux-unpacked to $OUT"
 cp -a .desktop-build/targets/linux-x64/unsigned-artifacts/linux-unpacked "$OUT/"

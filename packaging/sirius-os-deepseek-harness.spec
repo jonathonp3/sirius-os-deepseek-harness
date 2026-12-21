@@ -7,7 +7,7 @@
 
 Name:           sirius-os-deepseek-harness
 Version:        %{_dsh_rpm_version}
-Release:        14%{?dist}
+Release:        15%{?dist}
 Summary:        Agent harness workspace
 License:        MIT
 URL:            https://github.com/jonathonp3/sirius-os-deepseek-harness
@@ -110,6 +110,10 @@ appstreamcli refresh-cache --force 2>/dev/null || :
 %{_datadir}/metainfo/org.jonathonp3.deepseek-harness.appdata.xml
 
 %changelog
+* Mon Dec 21 2026 Jonathon P <jonathon@sirius-os> - %{version}-15
+- Re-pin to upstream 9e7a095 (0.3.0-rc.4).
+- Rebase and trim source patches for the new upstream; keep Linux packaging.
+
 * Fri Dec 04 2026 Jonathon P <jonathon@sirius-os> - %{version}-14
 - Use the corrected alpha.3 payload from the packaged artifacts directory.
 

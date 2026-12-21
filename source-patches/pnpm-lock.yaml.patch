@@ -1,7 +1,7 @@
 diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
 --- a/pnpm-lock.yaml
 +++ b/pnpm-lock.yaml
-@@ -29,6 +29,10 @@ patchedDependencies:
+@@ -29,6 +29,10 @@
  importers:
  
    .:
@@ -12,33 +12,33 @@ diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
      devDependencies:
        '@deepseek-ai/dsh-action-cards':
          specifier: workspace:*
-@@ -9738,6 +9742,9 @@ importers:
+@@ -11413,6 +11417,9 @@
        '@deepseek-ai/libreoffice-kit':
-         specifier: 0.2.4
-         version: 0.2.4
+         specifier: 0.2.5
+         version: 0.2.5
 +      '@deepseek-ai/libreoffice-kit-wasm':
 +        specifier: 0.2.4
 +        version: 0.2.4
        '@deepseek-ai/schemastery':
          specifier: link:../../../vendor/schemastery
          version: link:../../../vendor/schemastery
-@@ -23108,6 +23115,10 @@ packages:
+@@ -25759,6 +25766,10 @@
+     cpu: [x64]
      os: [linux]
      libc: [glibc]
- 
++
 +  '@deepseek-ai/libreoffice-kit-wasm@0.2.4':
 +    resolution: {integrity: sha512-h/HvGe7e4J1aKo8pi1gI7tcaRt4kQoVTdNsutpFwC0PNDBWBLet/FKYLiuIG+gmpWXbixTT5HKesKE01xs/F7g==}
 +    engines: {node: '>=22.19.0'}
-+
+ 
    '@deepseek-ai/libreoffice-kit-win32-arm64@0.2.4':
      resolution: {integrity: sha512-VfUkoflQSSHfEXPOYy1+6rYBITBoOXkR7E9wFvT7K1a0TknJhAaJfCmqRD+AeTN6Lz+AhzVZP2hfq7QCF9ZeCA==}
-     engines: {node: '>=22.19.0'}
-@@ -31142,6 +31153,8 @@ snapshots:
+@@ -34244,6 +34255,8 @@
+ 
    '@deepseek-ai/libreoffice-kit-linux-x64-glibc@0.2.4':
      optional: true
- 
-+  '@deepseek-ai/libreoffice-kit-wasm@0.2.4': {}
 +
++  '@deepseek-ai/libreoffice-kit-wasm@0.2.4': {}
+ 
    '@deepseek-ai/libreoffice-kit-win32-arm64@0.2.4':
      optional: true
- 
