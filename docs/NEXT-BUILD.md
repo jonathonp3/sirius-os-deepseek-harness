@@ -1,7 +1,13 @@
 # Next Build Checklist — `sirius-os-deepseek-harness`
 
 Reusable runbook for the next Fedora build/release. Written to be usable **without this conversation's context**.
-Last updated: **2026-11-20** (after 0.2.2-rc.5 / Release 7; docs + COPR Fedora-version step).
+Last updated: **2026-12-21** (AppImage retired; the VM test and GitHub CI build the RPM/SRPM only).
+
+> **AppImage retired (2026-12-21):** `.github/workflows/release.yml` was removed.
+> The VM validation and GitHub CI now build `make build`, `make srpm` and
+> `rpmbuild --rebuild`; the AppImage is not built. `make appimage` and
+> `scripts/make-appimage.sh` remain for manual/legacy use. AppImage references
+> in the historical snapshot and gotchas below are retained for context.
 
 ---
 
@@ -54,9 +60,9 @@ Last relevant commits: `0a7c147` (appdata/Release 7), `5b59cc4` (Release 6), `10
 2. Find latest successful build (GitHub + COPR + VM logs) and record its NVR/tag/commit.
 3. Compare current `PIN` with upstream; decide next version; scan patch drift/relocations.
 4. Update `PIN`, patches, appdata, spec/changelog, README/CI — on the workstation repo **and** mirrored to the VM.
-5. Clean build on the VM (build → AppImage → SRPM → `rpmbuild --rebuild`) and check smoke tests / engine warning.
+5. Clean build on the VM (build → SRPM → `rpmbuild --rebuild`) and check smoke tests / engine warning.
 6. Commit + push + tag (new version = new tag; packaging-only = Release bump, no tag).
-7. Monitor tag workflows, publish the draft release, clean stale assets, record outcome.
+7. Monitor the COPR workflow, publish the draft release, clean stale assets, record outcome.
 
 ---
 
@@ -146,7 +152,7 @@ curl -fsSL "https://copr.fedorainfracloud.org/api_3/build/list?ownername=jonatho
 ls -lh ~/pipeline/dist
 ls -lh ~/rpmbuild/RPMS/x86_64/ | tail -5
 rpm -qp --qf '%{NAME} %{VERSION}-%{RELEASE}\n' ~/pipeline/dist/*.src.rpm
-grep -hE "CORE_RC|APPIMAGE_RC|SRPM_RC|RPMBUILD_RC" ~/pipeline/*.log | tail -20
+grep -hE "CORE_RC|SRPM_RC|RPMBUILD_RC" ~/pipeline/*.log | tail -20
 ```
 
 - [ ] Record a baseline row somewhere (issue, notes, this file):
@@ -299,7 +305,6 @@ rpmspec -q --qf '%{NAME} %{VERSION}-%{RELEASE}\n' /tmp/t.spec
 
 - [ ] `README.md`: tag/version examples, re-pin notes, any change to patch locations or toolchain requirements.
 - [ ] `scripts/toolchain.sh`: if the Node major changed, update the package names **and the explanatory comment**. Keep the comment **outside** the backslash-continued `dnf install` line — a `#` comment inside a continuation terminates the command (the following line would execute as a new command).
-- [ ] `.github/workflows/release.yml`: `node-version:` for the AppImage job (currently `24`).
 - [ ] `.github/workflows/copr.yml`: uses the container's Node via `toolchain.sh`; no node pin there.
 - [ ] Remember the **two places**: the workstation repo and the VM copy. README/Makefile on the VM intentionally differ; decide whether to sync them.
 
@@ -310,8 +315,7 @@ cd /var/home/jonathon/sirius-os-deepseek-harness
 for f in PIN PIN_BASELINE \
          packaging/sirius-os-deepseek-harness.spec \
          packaging/org.jonathonp3.deepseek-harness.appdata.xml \
-         scripts/toolchain.sh \
-         .github/workflows/release.yml; do
+         scripts/toolchain.sh; do
   [ -f "$f" ] && scp -F /dev/null "$f" "jonathon@192.168.100.48:/home/jonathon/pipeline/$f"
 done
 # patches: copy the whole tree (preserves structure)
@@ -341,7 +345,6 @@ EXIT=~/pipeline/next-build.exit
   echo "START $(date -Is) node=$(node --version) npm=$(npm --version) pin=$(cat PIN)"
   make clean
   make build;    echo "CORE_RC=$?"
-  make appimage; echo "APPIMAGE_RC=$?"
   make srpm;     echo "SRPM_RC=$?"
   rpmbuild --rebuild dist/*.src.rpm; echo "RPMBUILD_RC=$?"
   echo "END $(date -Is)"
@@ -349,7 +352,7 @@ EXIT=~/pipeline/next-build.exit
 # run it detached for long builds:  setsid nohup bash -c '...' </dev/null >/dev/null 2>&1 &
 ```
 
-Note: `make appimage` re-packages the payload; `make srpm` re-creates its own Source0 tarball (the separate `make tarball` target is optional).
+Note: `make srpm` re-creates its own Source0 tarball (the separate `make tarball` target is optional).
 
 - [ ] Acceptance checks:
 
@@ -376,14 +379,11 @@ rpm -qp --qf '%{NAME} %{VERSION}-%{RELEASE}\n' dist/*.src.rpm
 rpm -qpl ~/rpmbuild/RPMS/x86_64/*.x86_64.rpm | grep -E '^/usr/(bin|share)'
 rpm2cpio dist/*.src.rpm | cpio -i --to-stdout ./org.jonathonp3.deepseek-harness.appdata.xml 2>/dev/null | grep -m1 'release version'
 
-# 7. AppImage version (extract, no FUSE needed)
-TMP=$(mktemp -d); (cd "$TMP" && ~/pipeline/dist/*.AppImage --appimage-extract >/dev/null 2>&1)
-grep -a -o -m1 '"version": *"[^"]*"' "$TMP/squashfs-root/resources/app.asar"; rm -rf "$TMP"
 ```
 
-- [ ] Record: CORE_RC, APPIMAGE_RC, SRPM_RC, RPMBUILD_RC, NVR, Node version, engine-warning count, smoke result, timings, disk used.
+- [ ] Record: CORE_RC, SRPM_RC, RPMBUILD_RC, NVR, Node version, engine-warning count, smoke result, timings, disk used.
 
-**Expected artifact sizes (rc.5, Fedora 45):** AppImage ~356 MB, SRPM ~250 MB, binary RPM ~259 MB, tarball ~284 MB. Payload ~1.4 GB.
+**Expected artifact sizes (rc.5, Fedora 45):** SRPM ~250 MB, binary RPM ~259 MB, tarball ~284 MB. Payload ~1.4 GB.
 
 ---
 
@@ -423,7 +423,7 @@ git push origin v<VERSION>
 
 - [ ] **Toolchain/packaging-only change (no upstream version change):** bump `Release:` and push `main`; do **not** create a tag. Rebuild COPR with `gh workflow run copr.yml --ref main`.
 - [ ] **Never create a tag like `v0.2.2-rc.5-7`** — the CI version check requires `v<package.json version>` exactly.
-- [ ] If you must move an existing tag (e.g. it points at an older commit): `git tag -f v<VERSION> <sha> && git push -f origin v<VERSION>`. Caveats: rewrites the published tag, re-triggers both workflows, creates duplicate COPR builds, and the AppImage will **not** re-upload to an already-published release (see §8).
+- [ ] If you must move an existing tag (e.g. it points at an older commit): `git tag -f v<VERSION> <sha> && git push -f origin v<VERSION>`. Caveats: rewrites the published tag, re-triggers the COPR workflow, and creates duplicate COPR builds.
 
 ---
 
@@ -431,7 +431,7 @@ git push origin v<VERSION>
 
 ### 7.1 Trigger
 
-- Tag push (`v*`) → `Release` (AppImage) **and** `COPR SRPM` run automatically.
+- Tag push (`v*`) → `COPR SRPM` runs automatically.
 - COPR-only / no tag → `gh workflow run copr.yml -R jonathonp3/sirius-os-deepseek-harness --ref main`.
 
 ### 7.2 Monitor
@@ -458,8 +458,7 @@ curl -fsSL "https://copr.fedorainfracloud.org/api_3/build/list?ownername=jonatho
 
 ### 7.3 Release handling
 
-- `release.yml` → electron-builder creates/updates a **draft** release and uploads the AppImage + `latest-linux.yml` (only with `PUBLISH=always`, i.e. in CI).
-- `copr.yml` (tag only) → submits the SRPM to COPR and uploads it to the release (creates a draft if missing).
+- `copr.yml` (tag only) → submits the SRPM to COPR, creates the release as a draft if needed, and uploads the SRPM.
 - Publish the draft (if it is not already published):
 
 ```bash
@@ -474,7 +473,6 @@ gh release edit v<VERSION> -R jonathonp3/sirius-os-deepseek-harness \
 ```bash
 gh release view v<VERSION> -R jonathonp3/sirius-os-deepseek-harness \
   --json isDraft,assets -q '"draft=\(.isDraft)", (.assets[] | "\(.name) \(.size)")'
-gh release download v<VERSION> -R jonathonp3/sirius-os-deepseek-harness -p latest-linux.yml -O -
 ```
 
 - Clean stale assets (each NVR creates a new SRPM filename; old ones stay):
@@ -483,7 +481,7 @@ gh release download v<VERSION> -R jonathonp3/sirius-os-deepseek-harness -p lates
 gh release delete-asset v<VERSION> <old>.src.rpm -R jonathonp3/sirius-os-deepseek-harness --yes
 ```
 
-- [ ] Record outcome (write it next to the baseline table): run URLs, COPR build IDs, release URL, asset list, engine-warning count, smoke result, and follow-ups (e.g. AppImage not re-uploaded, duplicate COPR builds, VM/pipeline drift).
+- [ ] Record outcome (write it next to the baseline table): run URLs, COPR build IDs, release URL, asset list, engine-warning count, smoke result, and follow-ups (e.g. duplicate COPR builds, VM/pipeline drift).
 
 ---
 
@@ -511,7 +509,7 @@ gh release delete-asset v<VERSION> <old>.src.rpm -R jonathonp3/sirius-os-deepsee
 16. **RPM/AppImage locally** — `latest-linux.yml` is only produced with `PUBLISH=always` (CI). Local `PUBLISH=never` produces the AppImage without update metadata.
 17. **Disk/time** — clean build ~26 min on 2 vCPU; `make clean` frees `.build` (~6 GB) and `dist` (~1.4 GB); keep ≥ 8 GB free.
 18. **`make tarball` is optional** — `build-srpm.sh` creates its own `Source0` tarball. `make repin` on the VM's Makefile deletes the clone before rebuilding; the GitHub Makefile relies on `build-linux.sh` resetting it.
-19. **AppImage smoke tests** run during packaging (`desktop runtime: … passed`, `dsh web: http://…`); treat their absence as a failure even if the build exits 0.
+19. **Smoke tests** run during `make build` (`desktop runtime: … passed`, `dsh web: http://…`); treat their absence as a failure even if the build exits 0.
 20. **Keep logs** — they are the only evidence of the RC values and smoke results for the next baseline.
 
 ---
@@ -532,13 +530,13 @@ gh release delete-asset v<VERSION> <old>.src.rpm -R jonathonp3/sirius-os-deepsee
 ├── scripts/
 │   ├── toolchain.sh, build-linux.sh, linux-build-patch.sh
 │   ├── check-drift.sh, reconcile-patches.sh, convert-patches.sh
-│   └── make-tarball.sh, make-appimage.sh, build-srpm.sh
+│   └── make-tarball.sh, make-appimage.sh (legacy), build-srpm.sh
 ├── source-patches/                                 # mirrors upstream paths
-└── .github/workflows/{release.yml,copr.yml}
+└── .github/workflows/copr.yml
 
 /home/jonathon/pipeline/                            # VM working copy (not git)
 ├── .build/deepseek-harness/                        # upstream clone at PIN (recreated by make build)
-├── dist/                                           # linux-unpacked, tarball, AppImage, SRPM
+├── dist/                                           # linux-unpacked, tarball, SRPM
 ├── packaging/, scripts/, source-patches/, PIN, PIN_BASELINE
 └── *.log                                           # build logs
 
@@ -581,9 +579,9 @@ rpm2cpio dist/*.src.rpm | cpio -i --to-stdout ./sirius-os-deepseek-harness.spec 
 
 - [ ] `PIN`/`PIN_BASELINE` point at the intended upstream commit and all patches apply.
 - [ ] appdata + spec + README/CI updated in **both** the GitHub checkout and the VM copy.
-- [ ] VM clean build: CORE/APPIMAGE/SRPM/RPMBUILD all `0`; engine warning count `0`; smoke suite passed.
+- [ ] VM clean build: CORE/SRPM/RPMBUILD all `0`; engine warning count `0`; smoke suite passed.
 - [ ] Commit(s) pushed; tag pushed only for a version release; no stray untracked files committed.
-- [ ] Both tag workflows green; release published (or intentionally left draft); assets correct; stale SRPMs removed.
+- [ ] COPR workflow green; release published (or intentionally left draft); assets correct; stale SRPMs removed.
 - [ ] Outcome recorded (NVR, tag, commit, run URLs, COPR build IDs, follow-ups).
 
 ---
@@ -606,7 +604,7 @@ It stops `dsh-llm-deepseek` from failing the turn when a streamed tool call has
 malformed JSON; the argument string is normalized to `{}` instead.
 
 The belt-and-braces profile bundle is profile-scoped and is **not** embedded by
-rebuilding the RPM or AppImage:
+rebuilding the RPM:
 
 ```text
 plugins/tool-json-repair/
@@ -624,4 +622,3 @@ After installing/upgrading and before smoke testing a real DeepSeek profile:
 
 The plugin repairs empty or truncated streamed tool-call blocks; the adapter
 patch catches the case where the error is thrown before any block is emitted.
-

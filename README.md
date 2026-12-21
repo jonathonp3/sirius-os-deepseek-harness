@@ -2,9 +2,7 @@
 
 Packaging pipeline for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 on Fedora. Produces a self-contained **RPM** (hosted on
-[Fedora COPR](https://copr.fedorainfracloud.org/coprs/jonathonp3/sirius-os/))
-and an **AppImage** (hosted on
-[GitHub Releases](https://github.com/jonathonp3/sirius-os-deepseek-harness/releases)).
+[Fedora COPR](https://copr.fedorainfracloud.org/coprs/jonathonp3/sirius-os/)).
 
 ---
 
@@ -28,20 +26,10 @@ sudo dnf copr enable jonathonp3/sirius-os
 sudo dnf install sirius-os-deepseek-harness
 ```
 
-### AppImage (any distro)
+### CLI
 
-Download the latest `.AppImage` from
-[GitHub Releases](https://github.com/jonathonp3/sirius-os-deepseek-harness/releases),
-`chmod +x` it, and run it. No installation, no root.
-
-Launch from the application menu, or:
-
-```bash
-deepseek-harness
-```
-
-The **AppImage does not include the dsh CLI**. For terminal use, install the
-RPM (Fedora) or the npm package (any distro):
+The RPM installs `/usr/bin/dsh`. For terminal use on any distro, install the
+npm package:
 
 ```bash
 npm install -g @deepseek-ai/dsh
@@ -56,10 +44,8 @@ This repository is a downstream packaging pipeline for upstream DeepSeek Harness
 
 1. Clones upstream at the commit recorded in `PIN`.
 2. Applies a curated set of patches from `source-patches/`.
-3. Builds the desktop Electron app and packages it as:
-   - An RPM with a self-contained payload in `/usr/libexec/deepseek-harness/`
-   - An AppImage containing the same payload in a single runnable file
-4. Publishes the RPM to COPR and the AppImage to GitHub Releases through CI when a version tag is pushed.
+3. Builds the desktop Electron app and packages it as an RPM with a self-contained payload in `/usr/libexec/deepseek-harness/`.
+4. Publishes the RPM to COPR through CI when a version tag is pushed.
 
 Each release is rebuilt from the pinned upstream commit and the patch set. There is no compiled-once, shipped-forever binary, so the relationship to upstream remains explicit and reproducible.
 
@@ -73,9 +59,9 @@ Upstream DeepSeek Harness is an Electron app distributed as signed binaries for 
 
 This fork adds:
 
-- **Linux packaging:** Adds an unsigned Linux x64 build target and produces RPM and AppImage packages.
+- **Linux packaging:** Adds an unsigned Linux x64 build target and produces an RPM package.
 - **Atomic-host installability:** Fedora Atomic installs software onto its immutable root filesystem rather than from tarballs. The RPM places the app payload in `/usr/libexec/` and includes a desktop entry, icon, and appdata, allowing installation with `rpm-ostree` and adding the app to the desktop menu.
-- **Fedora-native updates:** AppImage users receive updates through `electron-updater` and the GitHub Releases feed. RPM users receive updates through `rpm-ostree upgrade` or `dnf upgrade` via COPR.
+- **Fedora-native updates:** RPM users receive updates through `rpm-ostree upgrade` or `dnf upgrade` via COPR.
 - **Linux fixes:** `source-patches/` contains the minimal changes needed to build and run on Linux, including update-feed wiring and package-target fixes. The patches are kept small, reviewed, and reapplied against each new pin.
 
 The goal is to stay close to upstream, carrying only the changes needed to make the app installable, updatable, and well integrated with Fedora—especially Fedora Atomic.
@@ -144,7 +130,7 @@ build dependencies, and rpmbuild for the RPM.
 # 1. Install host build dependencies (git, nodejs, gcc, gtk3, alsa-lib, rpm-build, …)
 make toolchain
 
-# 2. Build everything: clone at PIN, apply patches, produce tarball + AppImage + SRPM
+# 2. Build everything: clone at PIN, apply patches, produce tarball + SRPM
 make all
 ```
 
@@ -157,9 +143,9 @@ Artifacts are placed in `dist/`.
 | `make toolchain` | Installs host build dependencies via `dnf` (requires `sudo`). |
 | `make build` | Clones upstream at `PIN`, applies `source-patches/`, and produces `linux-unpacked/`. |
 | `make tarball` | Packages the build output into a `.tar.xz` file in `dist/`. |
-| `make appimage` | Builds the AppImage. Set `PUBLISH=always` and `GH_TOKEN` to upload it to GitHub Releases. |
+| `make appimage` | Legacy manual AppImage build (not used by CI or VM validation). |
 | `make srpm` | Builds a source RPM for COPR submission in `dist/`. |
-| `make all` | Runs `build`, `tarball`, `appimage`, and `srpm`. This is the default target. |
+| `make all` | Runs `build`, `tarball`, and `srpm`. This is the default target. |
 | `make check-pin` | Fails if `PIN` is empty. It is a dependency of `build` and `repin`. |
 | `make clean` | Removes `.build/` and `dist/`. |
 | `make repin` | Runs `check-drift.sh`, builds with the new `PIN`, and updates `PIN_BASELINE` on success. |
@@ -259,12 +245,11 @@ patch -p1 --dry-run < ~/sirius-os-deepseek-harness/source-patches/apps/<path>.pa
 
 ## CI
 
-Two GitHub Actions workflows run when a version tag (`v*`) is pushed or when manually triggered:
+One GitHub Actions workflow runs when a version tag (`v*`) is pushed or when manually triggered:
 
-- `.github/workflows/release.yml` builds the AppImage on Ubuntu and publishes it to the GitHub Release for that tag.
-- `.github/workflows/copr.yml` builds the SRPM in a Fedora container and submits it to COPR. The SRPM is also attached to the GitHub Release.
+- `.github/workflows/copr.yml` builds the SRPM in a Fedora container, submits it to COPR, and attaches the SRPM to the GitHub Release.
 
-The upstream package version at `PIN` (`apps/desktop/package.json`) must match the tag, without the leading `v` (for example, tag `v0.2.2-rc.5` matches version `0.2.2-rc.5`). Both workflows verify this on tag pushes.
+The upstream package version at `PIN` (`apps/desktop/package.json`) must match the tag, without the leading `v` (for example, tag `v0.2.2-rc.5` matches version `0.2.2-rc.5`). The workflow verifies this on tag pushes.
 
 
 ## Layout
@@ -285,7 +270,7 @@ The upstream package version at `PIN` (`apps/desktop/package.json`) must match t
 │   ├── check-drift.sh      # per-file drift report on a new PIN
 │   ├── reconcile-patches.sh# apply patches during repin
 │   ├── make-tarball.sh
-│   ├── make-appimage.sh
+│   ├── make-appimage.sh    # legacy manual AppImage build
 │   └── build-srpm.sh
 └── source-patches/         # .patch files + full copies for binaries
 ```
@@ -305,16 +290,14 @@ ls -d .build/baseline-* | sort | head -n -1 | xargs -r rm -rf
 
 (keeps only the most recent baseline)
 
-The AppImage is unsigned. RPMs built by COPR are also unsigned; COPR
-signing applies only when a package is promoted to a Fedora repository.
+RPMs built by COPR are unsigned; COPR signing applies only when a package is
+promoted to a Fedora repository.
 
 
 ## License
 
 Upstream DeepSeek Harness is MIT-licensed. The packaging files in
 this repository follow the same license.
-
-
 
 
 
